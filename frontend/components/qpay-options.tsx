@@ -1,16 +1,10 @@
 'use client';
-import { useSyncExternalStore } from 'react';
 import type { PaymentView } from '@mongolflix/shared';
 import { Building2, QrCode } from 'lucide-react';
 import { BankAccount } from '@/components/bank-account';
 import { Card, Notice } from '@/components/ui/misc';
+import { useUserAgentFlag } from '@/hooks/use-user-agent-flag';
 import { isAndroidUserAgent, isInAppBrowserUserAgent, toBankAppLink } from '@/lib/bank-deeplink';
-
-const noopSubscribe = () => () => undefined;
-// Сервер дээр UA мэдэгдэхгүй тул false; клиент дээр бодит утга (hydration зөрөхгүй).
-function useUserAgentFlag(test: (ua: string) => boolean) {
-  return useSyncExternalStore(noopSubscribe, () => test(navigator.userAgent), () => false);
-}
 
 // Жижиг дэлгэцэд банкны апп-ууд, том дэлгэцэд QR код.
 export function QPayOptions({ qr, amount }: { qr: NonNullable<PaymentView['qr']>; amount: string }) {
