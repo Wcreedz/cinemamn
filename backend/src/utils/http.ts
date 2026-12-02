@@ -15,9 +15,12 @@ export function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T>
 
 export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'ID буруу байна');
 
+// Вэбийн хуудасны хамгийн том сонголт (frontend/hooks/use-pagination.ts). Бүх жагсаалт энэ нэг хязгаарыг ашиглана.
+export const MAX_PAGE_LIMIT = 150;
+
 export const pageQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(20),
   sort: z.string().regex(/^-?[a-zA-Z]+$/).optional(),
 });
 

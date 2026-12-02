@@ -290,8 +290,11 @@ describe('Админ удирдлага', () => {
     expect((await api().get(`/api/search?q=${encodeURIComponent('Хайлтын')}`)).body.total).toBe(1);
     expect((await api().get(`/api/search?q=${encodeURIComponent('Хайл')}`)).body.total).toBe(1);
     expect((await api().get('/api/search?q=' + encodeURIComponent('(.*)'))).body.total).toBe(0);
-    // Хуудасны бүх хэмжээг (10, 20, 50, 100) зөвшөөрнө.
-    expect((await api().get(`/api/search?q=${encodeURIComponent('Хайл')}&limit=100`)).status).toBe(200);
+    // Хуудасны хамгийн том хэмжээг (150) бүх жагсаалт зөвшөөрч, түүнээс ихийг татгалзана.
+    for (const url of [`/api/search?q=${encodeURIComponent('Хайл')}`, '/api/movies?sort=new', '/api/admin/movies?sort=title']) {
+      expect((await agent.get(`${url}&limit=150`)).status).toBe(200);
+      expect((await agent.get(`${url}&limit=151`)).status).toBe(400);
+    }
     expect(await Category.countDocuments()).toBe(1);
   });
 });

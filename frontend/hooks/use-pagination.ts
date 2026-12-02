@@ -1,8 +1,10 @@
 'use client';
 import { useState } from 'react';
 
-export const PAGE_SIZES = [10, 20, 50, 100];
-const DEFAULT_PAGE_SIZE = 20;
+// Киноны торын баганын тоонд (MOVIE_GRID) хуваагддаг байх ёстой, эс бөгөөс сүүлийн мөр дутуу харагдана.
+// Хамгийн их утга нь backend-ийн MAX_PAGE_LIMIT-ээс хэтрэхгүй.
+export const PAGE_SIZES = [50, 100, 150];
+const DEFAULT_PAGE_SIZE = 50;
 const STORAGE_KEY = 'mf_page_size';
 
 // Сонгосон хэмжээ бүх жагсаалтад хамаарна. localStorage хаалттай хөтөчид зүгээр л санахгүй.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { objectId } from '../utils/http';
+import { MAX_PAGE_LIMIT, objectId } from '../utils/http';
 
 const PHONE_ERROR = 'Утасны дугаар буруу байна. 8 оронтой Монгол дугаар оруулна уу.';
 export const phoneField = z.string({ error: 'Утасны дугаараа оруулна уу.' }).trim().min(8, PHONE_ERROR).max(20, PHONE_ERROR);
@@ -52,7 +52,7 @@ export const categoryInput = z.object({
 });
 export const movieQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(24),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_LIMIT).default(24),
   category: z.string().regex(/^[a-z0-9-]+$/).optional(),
   year: z.coerce.number().int().optional(),
   sort: z.enum(['new', 'popular', 'title']).default('new'),

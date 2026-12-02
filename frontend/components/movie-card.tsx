@@ -43,9 +43,12 @@ export function MovieCard({ movie, progress, resume, note }: { movie: MovieSumma
   );
 }
 
-export function MovieGridSkeleton({ count = 12 }: { count?: number }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{Array.from({ length: count }, (_, i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>;
+// Багана 2 эсвэл 5: хуудасны бүх хэмжээ (50, 100, 150) хоёуланд нь хуваагдаж, дүүрэн хуудасны сүүлийн мөр хоосон зайгүй байна.
+export const MOVIE_GRID = 'grid grid-cols-2 gap-4 md:grid-cols-5';
+
+export function MovieGridSkeleton({ count = 10 }: { count?: number }) {
+  return <div className={MOVIE_GRID}>{Array.from({ length: count }, (_, i) => <Skeleton key={i} className="aspect-[2/3]" />)}</div>;
 }
 export function MovieGrid({ movies }: { movies: MovieSummary[] }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{movies.map((m) => <MovieCard key={m.id} movie={m} />)}</div>;
+  return <div className={MOVIE_GRID}>{movies.map((m) => <MovieCard key={m.id} movie={m} />)}</div>;
 }

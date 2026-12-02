@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { PaymentView } from '@mongolflix/shared';
 import { Building2, QrCode } from 'lucide-react';
+import { BankAccount } from '@/components/bank-account';
 import { Card, Notice } from '@/components/ui/misc';
 import { isAndroidUserAgent, isInAppBrowserUserAgent, toBankAppLink } from '@/lib/bank-deeplink';
 
@@ -31,6 +32,7 @@ export function QPayOptions({ qr, amount }: { qr: NonNullable<PaymentView['qr']>
             <span className="text-muted-foreground" aria-hidden>&gt;</span>
           </a>
         ))}
+        <div className="mt-4"><BankAccount /></div>
       </Card>
       <Card className="hidden p-8 sm:block">
         <div className="mb-6 flex items-center justify-between">
@@ -48,6 +50,7 @@ export function QPayOptions({ qr, amount }: { qr: NonNullable<PaymentView['qr']>
               <img src={`data:image/png;base64,${qr.image}`} alt="QPay QR код" className="size-60 bg-white object-cover" />
             </div>
           )}
+          <BankAccount />
         </div>
       </Card>
     </>
