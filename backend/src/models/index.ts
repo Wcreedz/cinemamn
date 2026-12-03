@@ -120,6 +120,9 @@ subscriptionSchema.index({ userId: 1, status: 1 });
 // Хэрэглэгчийн эрхүүдийн дараалал. Зэрэгцээ хоёр төлбөр ижил дуусах огнооноос эхлэхийг хориглоно.
 subscriptionSchema.index({ userId: 1, seq: 1 }, { unique: true });
 subscriptionSchema.index({ expiresAt: 1 });
+// expireDue минут тутам: дууссан бүх түүхийг биш, зөвхөн идэвхтэйг уншина.
+subscriptionSchema.index({ status: 1, expiresAt: 1 });
+subscriptionSchema.index({ createdAt: -1 });
 // Нэг төлбөрөөс хоёр эрх үүсэхийг өгөгдлийн сангийн түвшинд хориглоно.
 subscriptionSchema.index({ paymentId: 1 }, { unique: true, partialFilterExpression: { paymentId: { $type: 'objectId' } } });
 export const Subscription = model<ISubscription>('Subscription', subscriptionSchema);
@@ -174,6 +177,10 @@ paymentSchema.index({ invoiceId: 1 }, { unique: true, partialFilterExpression: {
 paymentSchema.index({ paymentId: 1 }, { partialFilterExpression: { paymentId: { $type: 'string' } } });
 paymentSchema.index({ userId: 1, createdAt: -1 });
 paymentSchema.index({ status: 1, createdAt: -1 });
+// Сарын орлого, repairIncomplete (минут тутам): subscriptionId индекст байгаа тул дууссан төлбөрийн баримтыг уншихгүй.
+paymentSchema.index({ status: 1, paidAt: -1, subscriptionId: 1 });
+// Баримт бүр QR зурагтай том тул шүүлтгүй жагсаалт бүтэн цуглуулга уншиж болохгүй.
+paymentSchema.index({ createdAt: -1 });
 export const Payment = model<IPayment>('Payment', paymentSchema);
 
 // ---------- WatchHistory ----------

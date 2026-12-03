@@ -4,9 +4,10 @@ import express from 'express';
 import helmet from 'helmet';
 import path from 'path';
 import { env } from './config/env';
+import * as images from './controllers/image.controller';
 import * as stream from './controllers/stream.controller';
 import { errorHandler, notFoundHandler } from './middleware/error';
-import { apiLimiter, maintenanceGate, originCheck, sanitizeBody } from './middleware/security';
+import { apiLimiter, apiProxyLimiter, maintenanceGate, originCheck, sanitizeBody } from './middleware/security';
 import { api } from './routes';
 
 export function createApp() {
@@ -25,7 +26,9 @@ export function createApp() {
     app.use('/media/backdrops', express.static(path.join(env.VIDEO_DEFAULT_ROOT, 'backdrops'), { dotfiles: 'deny', index: false }));
   }
 
-  app.use('/api', apiLimiter, express.json({ limit: '1mb' }), express.urlencoded({ extended: false, limit: '100kb' }), sanitizeBody, originCheck, maintenanceGate, api);
+  // Хязгаарлагчаас өмнө: нэг хуудас 50-150 зурагтай. Зөвхөн байгаа файлд, тогтмол хэмжээгээр ажилладаг.
+  app.get('/api/images/:folder/:file', images.variant);
+  app.use('/api', apiProxyLimiter, apiLimiter, express.json({ limit: '1mb' }), express.urlencoded({ extended: false, limit: '100kb' }), sanitizeBody, originCheck, maintenanceGate, api);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

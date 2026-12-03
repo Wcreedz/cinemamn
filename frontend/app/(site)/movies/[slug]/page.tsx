@@ -46,11 +46,11 @@ export default function MovieDetailPage() {
   return (
     <article>
       <div className="relative -mx-4 -mt-4 h-[40vh] overflow-hidden bg-muted md:h-[55vh]">
-        {m.backdrop && <img src={m.backdrop} alt="" className="size-full object-cover" />}
+        {m.backdrop && <img src={m.backdropThumb ?? m.backdrop} alt="" className="size-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
       </div>
       <div className="relative -mt-28 flex flex-col gap-6 md:-mt-40 md:flex-row">
-        <Poster src={m.poster} title={m.title} className="aspect-[2/3] w-36 shrink-0 rounded-lg object-cover shadow-2xl md:w-60" />
+        <Poster priority src={m.posterThumb ?? m.poster} title={m.title} className="aspect-[2/3] w-36 shrink-0 rounded-lg object-cover shadow-2xl md:w-60" />
         <div className="min-w-0 flex-1 md:pt-24">
           <h1 className="text-3xl font-black md:text-4xl">{m.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

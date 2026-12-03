@@ -41,7 +41,7 @@ async function resolveSession(area: Area, stale: () => boolean) {
   return null;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ initialSettings, children }: { initialSettings: PublicSettings | null; children: ReactNode }) {
   const area: Area = isAdminPath(usePathname()) ? 'admin' : 'site';
   const [session, setSession] = useState<{ area: Area; user: PublicUser | null } | null>(null);
   const latest = useRef(0);
@@ -49,7 +49,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const current = session?.area === area ? session : null;
   const user = current?.user ?? null;
   const loading = !current;
-  const [settings, setSettings] = useState<PublicSettings | null>(null);
+  const [settings, setSettings] = useState(initialSettings);
   const [access, setAccess] = useState<SubscriptionMe | null>(null);
 
   const setUser = useCallback((next: PublicUser | null) => {
@@ -72,7 +72,7 @@ export function Providers({ children }: { children: ReactNode }) {
     setSessionLostHandler(() => void refreshUser());
     return () => setSessionLostHandler(null);
   }, [signedIn, refreshUser]);
-  useEffect(() => { api<PublicSettings>('/api/settings/public').then(setSettings).catch(() => setSettings(null)); }, []);
+  useEffect(() => { api<PublicSettings>('/api/settings/public').then(setSettings).catch(() => undefined); }, []);
 
   useEffect(() => {
     if (!user) { setAccess(null); return; }

@@ -28,6 +28,8 @@ module.exports = {
       script: 'dist/server.js',
       // Rate limit болон тохиргооны кэш процесс дотор байдаг тул нэг instance.
       max_memory_restart: '1G',
+      // Эхэлсэн хүсэлтүүдийг дуусгаж унтарна (server.ts SHUTDOWN_LIMIT_MS).
+      kill_timeout: 12_000,
       error_file: path.join(logs, 'api.err.log'),
       out_file: path.join(logs, 'api.out.log'),
     },

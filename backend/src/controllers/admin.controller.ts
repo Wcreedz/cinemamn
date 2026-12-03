@@ -35,7 +35,7 @@ export async function dashboard(_req: Request, res: Response) {
     Subscription.distinct('userId', { movieId: null }),
     Payment.countDocuments({ status: 'paid' }),
     Payment.aggregate([{ $match: { status: 'paid', paidAt: { $gte: monthStart } } }, { $group: { _id: '$currency', total: { $sum: { $subtract: ['$amount', { $ifNull: ['$fee', 0] }] } }, count: { $sum: 1 } } }]),
-    Payment.find().sort({ createdAt: -1 }).limit(10).populate('userId', 'phone').lean(),
+    Payment.find().sort({ createdAt: -1 }).limit(10).select('-qr').populate('userId', 'phone').lean(),
     Movie.find().sort({ viewCount: -1 }).limit(5).select('title slug viewCount').lean(),
     Movie.aggregate([{ $group: { _id: '$videoStatus', count: { $sum: 1 } } }]),
     VisitService.counts(now),
@@ -68,7 +68,7 @@ export async function getUser(req: Request, res: Response) {
   if (!user) throw notFound('Хэрэглэгч олдсонгүй.');
   const [subs, payments, watch] = await Promise.all([
     Subscription.find({ userId: id }).sort({ createdAt: -1 }).limit(50).populate('movieId', 'title').lean(),
-    Payment.find({ userId: id }).sort({ createdAt: -1 }).limit(50).lean<IPayment[]>(),
+    Payment.find({ userId: id }).sort({ createdAt: -1 }).limit(50).select('-qr').lean<IPayment[]>(),
     WatchHistory.find({ userId: id }).sort({ lastWatchedAt: -1 }).limit(50).populate('movieId', 'title slug').lean(),
   ]);
   const st = await SubscriptionService.status(id);
@@ -339,7 +339,7 @@ export async function listPayments(req: Request, res: Response) {
     filter.$or = [{ orderNumber: rx }, { invoiceId: rx }, { paymentId: rx }, { userId: { $in: users.map((u) => u._id) } }];
   }
   const [items, total] = await Promise.all([
-    Payment.find(filter).sort(sortFrom(q.sort, ['createdAt', 'amount', 'paidAt'], '-createdAt')).skip((q.page - 1) * q.limit).limit(q.limit).populate('userId', 'phone').lean(),
+    Payment.find(filter).select('-qr').sort(sortFrom(q.sort, ['createdAt', 'amount', 'paidAt'], '-createdAt')).skip((q.page - 1) * q.limit).limit(q.limit).populate('userId', 'phone').lean(),
     Payment.countDocuments(filter),
   ]);
   res.json(paged(items.map(adminPayment), total, q.page, q.limit));

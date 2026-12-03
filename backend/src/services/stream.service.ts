@@ -45,10 +45,14 @@ export const StreamService = {
       throw forbidden('Тоглуулах эрхийн хугацаа дууссан байна.');
     }
     if (claims.mid !== movieId) throw forbidden('Токен энэ кинонд хүчингүй.');
-    const session = await PlaybackSession.findById(claims.sid).lean();
-    if (!session || session.revokedAt) throw forbidden('Тоглуулах сешн хүчингүй болсон.');
     const userId = new Types.ObjectId(claims.sub);
-    const [user, movie] = await Promise.all([User.findById(userId).lean(), Movie.findById(movieId).lean()]);
+    // Сегмент бүрт ажилладаг: зэрэг уншиж, зөвхөн шалгах талбаруудыг авна.
+    const [session, user, movie] = await Promise.all([
+      PlaybackSession.findById(claims.sid).select('revokedAt').lean(),
+      User.findById(userId).select('status').lean(),
+      Movie.findById(movieId).select('isPublished').lean(),
+    ]);
+    if (!session || session.revokedAt) throw forbidden('Тоглуулах сешн хүчингүй болсон.');
     if (!user || user.status !== 'active') throw forbidden('Бүртгэл идэвхгүй байна.');
     if (!movie?.isPublished) throw forbidden('Кино нийтлэгдээгүй байна.');
     if (!(await SubscriptionService.hasAccess(userId, movie._id))) throw forbidden('Идэвхтэй эрх алга байна.');

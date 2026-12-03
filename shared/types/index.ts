@@ -17,7 +17,9 @@ export interface PublicUser {
 export interface Category { id: string; name: string; slug: string; description?: string; image?: string; sortOrder: number; isActive: boolean }
 
 export interface MovieSummary {
-  id: string; title: string; slug: string; poster?: string; backdrop?: string; description?: string;
+  id: string; title: string; slug: string; poster?: string; backdrop?: string;
+  // Дэлгэцийн хэмжээнд жижигрүүлсэн WebP. Байхгүй бол эх зургийг ашиглана.
+  posterThumb?: string; backdropThumb?: string; description?: string;
   releaseYear?: number; duration?: number; genres: Category[]; featured: boolean; adultOnly: boolean; viewCount: number; playable: boolean;
 }
 export interface MovieDetail extends MovieSummary {

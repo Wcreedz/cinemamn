@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import { isIP } from 'net';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { env } from '../config/env';
 import { SettingsService } from '../services/settings.service';
 import { AppError, forbidden } from '../utils/errors';
@@ -32,8 +33,31 @@ export function originCheck(req: Request, _res: Response, next: NextFunction) {
 
 // Том киноны хэсгүүд минутанд олон ирнэ. Эрхийг requireAdmin шалгана.
 const VIDEO_CHUNK_PATH = /^\/admin\/movies\/[^/]+\/upload\/[^/]+\/chunks\//;
-export const apiLimiter = rateLimit({ windowMs: 60_000, limit: env.RATE_LIMIT_MAX, standardHeaders: true, legacyHeaders: false, skip: (req) => VIDEO_CHUNK_PATH.test(req.path), message: { error: { code: 'RATE_LIMITED', message: 'Хэт олон хүсэлт илгээлээ. Түр хүлээнэ үү.' } } });
-export const authLimiter = rateLimit({ windowMs: 10 * 60_000, limit: env.AUTH_RATE_LIMIT_MAX, standardHeaders: true, legacyHeaders: false, message: { error: { code: 'RATE_LIMITED', message: 'Хэт олон оролдлого хийлээ. Түр хүлээнэ үү.' } } });
+const isVideoChunk = (req: Request) => VIDEO_CHUNK_PATH.test(req.path);
+
+// Vercel-ээр ирсэн бүх хэрэглэгч Vercel-ийн цөөн IP-тэй харагддаг (req.ip) тул зөвхөн түүгээр тоолбол ачаалалтай үед бүгд хамтдаа хаагдана.
+// Vercel үзэгчийн IP-г X-Forwarded-For-д бичиж, Nginx ард нь Vercel-ийн IP-г залгадаг.
+// VPS рүү шууд хандсан хүн энэ утгыг зохиож чадна: тиймээс зөвхөн тоолох түлхүүрт хэрэглэж, req.ip бүрийн нийт хязгаарыг (PROXY_FACTOR) давхар барина.
+export function rateLimitKey(req: Request) {
+  const peer = ipKeyGenerator(req.ip ?? '');
+  if (!env.TRUST_PROXY) return peer;
+  const chain = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim());
+  const visitor = chain[chain.length - env.TRUST_PROXY - 1];
+  return visitor && isIP(visitor) ? `${peer}|${ipKeyGenerator(visitor)}` : peer;
+}
+const PROXY_FACTOR = 20;
+const API_WINDOW_MS = 60_000;
+const AUTH_WINDOW_MS = 10 * 60_000;
+const limitedMessage = (message: string) => ({ error: { code: 'RATE_LIMITED', message } });
+const TOO_MANY_REQUESTS = limitedMessage('Хэт олон хүсэлт илгээлээ. Түр хүлээнэ үү.');
+const TOO_MANY_ATTEMPTS = limitedMessage('Хэт олон оролдлого хийлээ. Түр хүлээнэ үү.');
+
+export const apiProxyLimiter = rateLimit({ windowMs: API_WINDOW_MS, limit: env.RATE_LIMIT_MAX * PROXY_FACTOR, standardHeaders: false, legacyHeaders: false, skip: isVideoChunk, message: TOO_MANY_REQUESTS });
+export const apiLimiter = rateLimit({ windowMs: API_WINDOW_MS, limit: env.RATE_LIMIT_MAX, keyGenerator: rateLimitKey, standardHeaders: true, legacyHeaders: false, skip: isVideoChunk, message: TOO_MANY_REQUESTS });
+export const authLimiter = [
+  rateLimit({ windowMs: AUTH_WINDOW_MS, limit: env.AUTH_RATE_LIMIT_MAX * PROXY_FACTOR, standardHeaders: false, legacyHeaders: false, message: TOO_MANY_ATTEMPTS }),
+  rateLimit({ windowMs: AUTH_WINDOW_MS, limit: env.AUTH_RATE_LIMIT_MAX, keyGenerator: rateLimitKey, standardHeaders: true, legacyHeaders: false, message: TOO_MANY_ATTEMPTS }),
+];
 
 // Энэ middleware /api дээр холбогдсон тул req.path-д /api угтвар байхгүй.
 const MAINTENANCE_EXEMPT = [/^\/health/, /^\/settings\/public/, /^\/auth\//, /^\/admin\//, /^\/qpaycallback\//];

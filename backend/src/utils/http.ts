@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AppError } from './errors';
 
@@ -31,6 +31,14 @@ export function sortFrom(sort: string | undefined, allowed: string[], fallback: 
 
 export function paged<T>(items: T[], total: number, page: number, limit: number) {
   return { items, total, page, limit, pages: Math.ceil(total / limit) };
+}
+
+// Хэрэглэгчээс хамаарахгүй нийтийн хариу: CDN богино хугацаанд хадгалж, VPS рүү дахин дахин хандахгүй.
+// Зөвхөн амжилттай хариунд тавина: алдаа кэшлэгдэхгүй. Хөтөч өөрөө хадгалахгүй.
+export function sendPublic(res: Response, body: unknown) {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('CDN-Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+  res.json(body);
 }
 
 export const clientIp = (req: Request) => req.ip ?? '';

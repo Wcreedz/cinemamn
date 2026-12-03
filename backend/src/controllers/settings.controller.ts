@@ -7,7 +7,7 @@ import { SettingsService } from '../services/settings.service';
 import { VideoConfigurationService } from '../services/videoConfiguration.service';
 import { env } from '../config/env';
 import { forbidden } from '../utils/errors';
-import { paged, pageQuery, parse } from '../utils/http';
+import { paged, pageQuery, parse, sendPublic } from '../utils/http';
 import { z } from 'zod';
 
 export async function getAll(_req: Request, res: Response) {
@@ -56,5 +56,5 @@ export async function history(req: Request, res: Response) {
 }
 
 export async function publicSettings(_req: Request, res: Response) {
-  res.json(await SettingsService.getPublic());
+  sendPublic(res, await SettingsService.getPublic());
 }

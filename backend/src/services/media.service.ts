@@ -4,6 +4,7 @@ import { promises as fs } from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { badRequest } from '../utils/errors';
+import { ImageVariantService } from './imageVariant.service';
 import { VideoConfigurationService } from './videoConfiguration.service';
 
 // Ангилал, слайдын зураг backdrops/ дотор байна: Nginx нь /media/posters, /media/backdrops-ийг
@@ -45,7 +46,7 @@ export const MediaService = {
     const unused = [...new Set(before.map(ownImage))].filter((file): file is string => !!file && !kept.has(file));
     if (!unused.length) return;
     const { storageRoot } = await VideoConfigurationService.get();
-    await Promise.all(unused.map((file) => fs.rm(path.join(storageRoot, file), { force: true })));
+    await Promise.all(unused.flatMap((file) => [fs.rm(path.join(storageRoot, file), { force: true }), ImageVariantService.remove(storageRoot, file)]));
   },
 };
 
