@@ -13,7 +13,9 @@ for port in 3110 4100; do
   fi
 done
 # Тестийн MongoDB binary-г production сервер дээр татахгүй.
-MONGOMS_DISABLE_POSTINSTALL=1 npm ci
+# package-lock.json repo-д байхгүй (.gitignore) тул npm ci ажиллахгүй: package.json-оос суулгана.
+# --no-package-lock: сервер дээр үлдсэн хуучин lock хувийн багцын хаягийг буруутгаж 404 өгөхөөс сэргийлнэ.
+MONGOMS_DISABLE_POSTINSTALL=1 npm install --include=dev --no-package-lock
 npm run build
 pm2 startOrReload ecosystem.config.cjs --update-env
 pm2 save
